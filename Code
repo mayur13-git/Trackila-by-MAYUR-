@@ -1,0 +1,128 @@
+import os
+
+# -------------------- Product Class --------------------
+
+class Product:
+    def __init__(self, pid, name, price):
+        self.pid = pid
+        self.name = name
+        self.price = price
+
+    def __str__(self):
+        return f"{self.pid}. {self.name} - ₹{self.price}"
+
+
+# -------------------- Cart Class --------------------
+
+class ShoppingCart:
+    def __init__(self):
+        self.cart = []
+        self.total = 0
+
+    def add_to_cart(self, product):
+        self.cart.append(product)
+        self.total += product.price
+        print(f"✅ Added {product.name} to cart.")
+
+    def remove_from_cart(self, pid):
+        found = False
+        for item in self.cart:
+            if item.pid == pid:
+                self.cart.remove(item)
+                self.total -= item.price
+                print(f"❌ Removed {item.name} from cart.")
+                found = True
+                break
+        if not found:
+            raise ValueError("Product not found in cart.")
+
+    def view_cart(self):
+        if not self.cart:
+            print("Cart is empty.")
+            return
+        print("\nItems in Cart:")
+        for item in self.cart:
+            print(f"- {item.name} (₹{item.price})")
+        print(f"Total Amount: ₹{self.total}\n")
+
+    def generate_bill(self):
+        with open("bill.txt", "w") as file:
+            file.write("-------- Final Bill --------\n")
+            for item in self.cart:
+                file.write(f"{item.name} - ₹{item.price}\n")
+            file.write(f"Total: ₹{self.total}\n")
+        print("✅ Bill generated in 'bill.txt'")
+
+
+# -------------------- Error Logger --------------------
+
+def log_error(message):
+    with open("error_log.txt", "a") as file:
+        file.write(f"{message}\n")
+
+
+# -------------------- Main Logic --------------------
+
+def main():
+    products = [
+        Product(1, "Laptop", 55000),
+        Product(2, "Mouse", 500),
+        Product(3, "Keyboard", 1000),
+        Product(4, "Monitor", 8000)
+    ]
+
+    cart = ShoppingCart()
+
+    while True:
+        print("\n--- SHOPPING MENU ---")
+        print("1. View Products")
+        print("2. Add to Cart")
+        print("3. Remove from Cart")
+        print("4. View Cart")
+        print("5. Generate Bill")
+        print("6. Exit")
+
+        try:
+            choice = int(input("Enter choice: "))
+
+            if choice == 1:
+                print("\nAvailable Products:")
+                for product in products:
+                    print(product)
+
+            elif choice == 2:
+                pid = int(input("Enter product ID to add: "))
+                product = next((p for p in products if p.pid == pid), None)
+                if product:
+                    cart.add_to_cart(product)
+                else:
+                    raise ValueError("Invalid Product ID")
+
+            elif choice == 3:
+                pid = int(input("Enter product ID to remove: "))
+                cart.remove_from_cart(pid)
+
+            elif choice == 4:
+                cart.view_cart()
+
+            elif choice == 5:
+                cart.generate_bill()
+
+            elif choice == 6:
+                print("Thank you for shopping!")
+                break
+
+            else:
+                raise ValueError("Invalid menu option.")
+
+        except ValueError as ve:
+            print("❌ Error:", ve)
+            log_error(f"ValueError: {ve}")
+
+        except Exception as e:
+            print("❌ Unexpected Error:", e)
+            log_error(f"Exception: {e}")
+
+
+if __name__ == "__main__":
+    main()
